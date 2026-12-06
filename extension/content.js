@@ -229,11 +229,11 @@
       top = 20;
     }
 
-    // tooltip.style.left = `${left + window.scrollX}px`;
-    // tooltip.style.top = `${top + window.scrollY}px`;
+    tooltip.style.left = `${left + window.scrollX}px`;
+    tooltip.style.top = `${top + window.scrollY - rect.height }px`;
 
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
+    // tooltip.style.left = `${left}px`;
+    // tooltip.style.top = `${top}px`;
   }
 
   /**
@@ -269,6 +269,7 @@
    */
   function updateTooltipContent(data) {
     if (!state.tooltip) return;
+    console.log(data)
     const wordEl = state.tooltip.querySelector(".alexi-word");
     const ipaEl = state.tooltip.querySelector(".alexi-ipa");
     const meaningEl = state.tooltip.querySelector(".alexi-meaning");
@@ -292,20 +293,12 @@
     }
 
     // Synonyms
-    if (data.synonyms) {
-      synonymsListEl.textContent = JSON.parse(data.synonyms).join(", ");
+    if (data.synonyms.length>0) {
+      synonymsListEl.textContent = data.synonyms.join(", ");
       synonymsEl.style.display = "flex";
     } else {
       synonymsEl.style.display = "none";
     }
-
-    // Pronunciation audio
-    // if (data.pronunciation?.audioUrl) {
-    //   speakBtn.dataset.audioUrl = data.pronunciation.audioUrl;
-    //   speakBtn.style.display = 'flex';
-    // } else {
-    //   speakBtn.style.display = 'none';
-    // }
 
     setTooltipState("content");
   }
@@ -497,21 +490,13 @@
    */
   async function analyzeWord(payload) {
     try {
-      const response = await chrome.runtime.sendMessage({
+      const data = await chrome.runtime.sendMessage({
         type: "ANALYZE_WORD",
         payload,
       });
 
-      // if (response.error) {
-      //   showTooltipError(response.error, response.requiresAuth);
-      //   return;
-      // }
-
-      if (response.data) {
-        const { word_id, synset_id } = response.data;
-        updateTooltipContent(response.data);
-        word = { word_id, synset_id };
-        console.log(word);
+      if (data) {
+        updateTooltipContent(data);
       }
     } catch (error) {
       console.log("Error analyzing word:", error);

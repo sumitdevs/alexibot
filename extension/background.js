@@ -81,17 +81,7 @@ async function handleAnalyzeWord(payload) {
     return { error: 'No word provided' };
   }
   
-  // // Get auth token
-  // const authState = await getAuthState();
-  
-  // // Check if authenticated
-  // if (!authState.isAuthenticated) {
-  //   return { 
-  //     error: 'Authentication required',
-  //     requiresAuth: true 
-  //   };
-  // }
-  
+
   try {
     const response = await fetch(`${CONFIG.apiBaseUrl}/dictionary/search/context`, {
       method: 'POST',
@@ -118,14 +108,11 @@ async function handleAnalyzeWord(payload) {
       throw new Error(`API error: ${response.status}`);
     }
     
-    const data = await response.json();
-    // Update stats
-    // await updateStats();
-    
+    const { data } = await response.json();
     return data;
   } catch (error) {
     console.error('API call failed:', error);
-    
+    console.log(error)
     // Return fallback response for demo/offline mode
     return getFallbackResponse(word);
   }
