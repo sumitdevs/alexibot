@@ -4,7 +4,7 @@ import { Env } from "../types/types";
 export const env: Env= {
   NODE_ENV: process.env.NODE_ENV ?? "development",
 
-  PORT: Number(process.env.PORT ?? 3000),
+  PORT: Number(process.env.PORT ?? 5000),
 
   DB: {
     host: process.env.PGHOST ?? "localhost",

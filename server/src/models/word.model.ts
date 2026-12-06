@@ -51,7 +51,8 @@ export class WordModel {
         sy.pos,
         sy.gloss,
         sy.synonyms,
-        se.sense_number
+        se.sense_number,
+        se.example
       FROM synsets sy
       INNER JOIN senses se ON sy.synset_id = se.synset_id
       WHERE se.word_id = ${word.word_id}
@@ -62,8 +63,14 @@ export class WordModel {
       SELECT * FROM pronunciations WHERE word_id = ${word.word_id}
     `;
 
+    const [etymology] = await db`
+      SELECT etymology_id, word_id, text, origin_terms, links
+      FROM etymology WHERE word_id = ${word.word_id}
+    `;
+
     return {
       word,
+      etymology: etymology || null,
       synsets: synsets.map(s => ({
         synset: {
           synset_id: s.synset_id,
@@ -71,7 +78,8 @@ export class WordModel {
           gloss: s.gloss,
           synonyms: s.synonyms
         },
-        sense_number: s.sense_number
+        sense_number: s.sense_number,
+        example: s.example
       })),
       pronunciations
     };

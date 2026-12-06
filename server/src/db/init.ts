@@ -7,9 +7,18 @@ import { db } from "../config/db.config";
 await db`
 CREATE TABLE IF NOT EXISTS words (
   word_id SERIAL PRIMARY KEY,
-  lemma VARCHAR(255) NOT NULL UNIQUE
+  lemma VARCHAR(255) NOT NULL UNIQUE,
+  lang VARCHAR(100) NOT NULL DEFAULT 'English',
+  forms JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(forms) = 'array')
 );
 `;
+
+// Keep existing installations in sync with the current schema.
+// await db`
+// ALTER TABLE words
+//   ADD COLUMN IF NOT EXISTS lang VARCHAR(100) NOT NULL DEFAULT 'English',
+//   ADD COLUMN IF NOT EXISTS forms JSONB NOT NULL DEFAULT '[]'::jsonb;
+// `;
 
 // synsets table
 await db`
@@ -23,13 +32,30 @@ CREATE TABLE IF NOT EXISTS synsets (
 `;
 
 // senses link table
-await db`
+await db` 
 CREATE TABLE IF NOT EXISTS senses (
   sense_id SERIAL PRIMARY KEY,
   word_id INTEGER NOT NULL REFERENCES words(word_id) ON DELETE CASCADE,
   synset_id BIGINT NOT NULL REFERENCES synsets(synset_id) ON DELETE CASCADE,
   sense_number INTEGER,
+  example JSONB DEFAULT NULL CHECK (example IS NULL OR jsonb_typeof(example) = 'array'),
   UNIQUE(word_id, synset_id)
+);
+`;
+
+await db`
+ALTER TABLE senses
+  ADD COLUMN IF NOT EXISTS example JSONB DEFAULT NULL;
+`;
+
+// Etymology is word-level data; origin_terms retains the structured source terms.
+await db`
+CREATE TABLE IF NOT EXISTS etymology (
+  etymology_id BIGSERIAL PRIMARY KEY,
+  word_id INTEGER NOT NULL UNIQUE REFERENCES words(word_id) ON DELETE CASCADE,
+  text TEXT,
+  origin_terms JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(origin_terms) = 'array'),
+  links JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(links) = 'array')
 );
 `;
 

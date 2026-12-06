@@ -5,6 +5,7 @@ node_modules
 out
 dist
 dict
+docs
 *.tgz
 
 # code coverage

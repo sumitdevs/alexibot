@@ -26,7 +26,7 @@ export class DictionaryController {
   static async searchByContext(req: Request, res: Response): Promise<any> {
     try {
       const { word, context} = req.body;
-      console.log(word, context);
+      console.log("hello", word, context);
       const meaning = await WordModel.searchWordInContext(word, context);
 
       if (!meaning) {
